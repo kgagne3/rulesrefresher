@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sixes Refresher · Full Rulebook</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+:root{
+  --bg:#0E1A14;
+  --surface:#182920;
+  --surface2:#1F332A;
+  --chalk:#F5F3EC;
+  --chalk-dim:#B9C4BC;
+  --green:#3FB950;
+  --amber:#E8B923;
+  --red:#E5484D;
+  --orange:#FF7A29;
+  --blue:#4C8DFF;
+  --steel:#8CA0AE;
+  --line:#2A3D33;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:radial-gradient(ellipse at top, #16281f 0%, var(--bg) 60%);
+  color:var(--chalk);
+  font-family:'Inter',system-ui,sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{ font-family:'Oswald',system-ui,sans-serif; text-transform:uppercase; letter-spacing:0.03em; }
+.mono{ font-family:'JetBrains Mono',monospace; }
+
+body::before{
+  content:"";
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 38px, rgba(245,243,236,0.018) 38px 39px),
+    repeating-linear-gradient(90deg, transparent 0 38px, rgba(245,243,236,0.018) 38px 39px);
+}
+
+#app{ position:relative; z-index:1; max-width:640px; margin:0 auto; padding:0 18px 60px; }
+
+#scorebar{
+  position:sticky; top:0; z-index:10;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px;
+  background:rgba(14,26,20,0.92);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+  padding:10px 18px;
+  margin:0 -18px 22px;
+}
+.sb-section{ display:flex; align-items:center; gap:8px; min-width:0; }
+.sb-dot{ width:11px; height:11px; border-radius:3px; flex:none; background:var(--accent,var(--orange)); box-shadow:0 0 10px var(--accent,var(--orange)); }
+.sb-label{ font-size:11px; letter-spacing:0.06em; color:var(--chalk-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sb-score{ display:flex; align-items:center; gap:12px; font-size:13px; flex:none; }
+.sb-streak{ color:var(--amber); }
+.sb-scorenum{ color:var(--chalk); font-weight:700; }
+
+#track{ height:3px; background:var(--line); margin:0 -18px 4px; position:relative; overflow:visible; }
+#track-fill{ height:100%; width:0%; background:linear-gradient(90deg,#33C2A8,#9B6BFF,#FF6FA8,#5FD3F3,var(--orange),var(--blue),var(--green),var(--amber),var(--steel),#D4AF37); transition:width .35s ease; }
+#track-ball{ position:absolute; top:50%; width:9px; height:9px; border-radius:50%; background:var(--chalk); transform:translate(-50%,-50%); left:0%; transition:left .35s ease; box-shadow:0 0 6px rgba(245,243,236,.7); }
+
+.panel{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px 20px; margin-bottom:16px; }
+.eyebrow{ font-size:12px; color:var(--accent,var(--orange)); letter-spacing:0.12em; font-weight:600; margin-bottom:6px; }
+h1.display{ font-size:32px; line-height:1.05; margin:0 0 8px; }
+h2.display{ font-size:23px; line-height:1.1; margin:0 0 4px; }
+p.lede{ color:var(--chalk-dim); font-size:15px; line-height:1.5; margin:0 0 18px; }
+
+ul.bullets{ margin:0; padding:0; list-style:none; }
+ul.bullets li{ position:relative; padding-left:20px; margin-bottom:10px; font-size:14.5px; color:var(--chalk-dim); line-height:1.4; }
+ul.bullets li::before{ content:"▸"; position:absolute; left:0; color:var(--orange); font-size:13px; top:1px; }
+
+button{ font-family:inherit; cursor:pointer; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--chalk); color:var(--bg); border:none; border-radius:999px; font-weight:700; font-size:15px; letter-spacing:0.02em; padding:14px 26px; width:100%; transition:transform .12s ease, opacity .12s ease; }
+.btn:active{ transform:scale(0.98); }
+.btn:focus-visible{ outline:3px solid var(--blue); outline-offset:2px; }
+.btn.wide{ margin-top:8px; }
+
+.chiprow{ display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 22px; }
+.chip{ font-size:12px; font-weight:600; padding:6px 11px; border-radius:999px; border:1px solid var(--line); color:var(--chalk-dim); display:flex; align-items:center; gap:6px; }
+.chip .sw{ width:8px; height:8px; border-radius:2px; }
+
+.factgrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px; }
+@media (max-width:420px){ .factgrid{ grid-template-columns:1fr; } }
+.flip{ perspective:1000px; height:118px; }
+.flip-inner{ position:relative; width:100%; height:100%; transition:transform .5s cubic-bezier(.4,.2,.2,1); transform-style:preserve-3d; border-radius:12px; }
+.flip.done .flip-inner{ transform:rotateY(180deg); }
+.flip-face{ position:absolute; inset:0; backface-visibility:hidden; border-radius:12px; display:flex; align-items:center; justify-content:center; text-align:center; padding:12px; border:1.5px solid var(--line); }
+.flip-front{ background:var(--surface2); }
+.flip-front span{ font-family:'Oswald'; font-size:13.5px; text-transform:uppercase; letter-spacing:.03em; color:var(--chalk); }
+.flip-front .tap{ position:absolute; bottom:6px; font-size:9px; color:var(--chalk-dim); letter-spacing:.08em; }
+.flip-back{ background:var(--accent-bg,#20351f); transform:rotateY(180deg); flex-direction:column; gap:4px; border-color:var(--accent,var(--green)); }
+.flip-back p{ margin:0; font-size:12.5px; line-height:1.35; color:var(--chalk); }
+.flip-back .rule{ font-size:10px; color:var(--chalk-dim); font-family:'JetBrains Mono'; }
+
+.qmeta{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.qcount{ font-size:12px; color:var(--chalk-dim); font-family:'JetBrains Mono'; }
+.qprompt{ font-size:18px; font-weight:600; line-height:1.35; margin:2px 0 18px; }
+.opts{ display:flex; flex-direction:column; gap:10px; }
+.opt{ text-align:left; background:var(--surface2); border:1.5px solid var(--line); color:var(--chalk); border-radius:11px; padding:13px 16px; font-size:14.5px; line-height:1.35; font-weight:500; transition:border-color .15s, background .15s; }
+.opt:hover:not(:disabled){ border-color:var(--chalk-dim); }
+.opt:focus-visible{ outline:3px solid var(--blue); outline-offset:1px; }
+.opt.correct{ border-color:var(--green); background:rgba(63,185,80,0.16); }
+.opt.wrong{ border-color:var(--red); background:rgba(229,72,77,0.16); }
+.opt:disabled{ cursor:default; opacity:.85; }
+
+.feedback{ margin-top:16px; padding:14px 16px; border-radius:11px; display:none; gap:10px; border:1.5px solid var(--line); align-items:flex-start; }
+.feedback.show{ display:flex; }
+.feedback.good{ border-color:var(--green); background:rgba(63,185,80,.1); }
+.feedback.bad{ border-color:var(--red); background:rgba(229,72,77,.1); }
+.card-icon{ width:22px; height:30px; border-radius:4px; flex:none; margin-top:1px; }
+.card-icon.green{ background:var(--green); }
+.card-icon.red{ background:var(--red); }
+.feedback-text b{ display:block; font-family:'Oswald'; letter-spacing:.03em; font-size:13px; margin-bottom:3px; }
+.feedback-text p{ margin:0; font-size:13.5px; color:var(--chalk-dim); line-height:1.4; }
+.feedback-text .rule{ display:inline-block; margin-top:6px; font-family:'JetBrains Mono'; font-size:11px; color:var(--steel); }
+
+.bigscore{ font-family:'JetBrains Mono'; font-size:52px; font-weight:700; text-align:center; margin:6px 0 2px; }
+.bigscore span{ font-size:22px; color:var(--chalk-dim); }
+.centered{ text-align:center; }
+
+.badge{ display:inline-block; padding:8px 18px; border-radius:999px; font-family:'Oswald'; letter-spacing:.05em; font-size:14px; font-weight:600; margin:10px 0 4px; }
+.miss-item{ border-top:1px solid var(--line); padding:12px 0; }
+.miss-item:first-child{ border-top:none; padding-top:0; }
+.miss-q{ font-size:13.5px; font-weight:600; margin-bottom:6px; }
+.miss-correct{ font-size:12.5px; color:var(--green); margin-bottom:2px; }
+.miss-yours{ font-size:12.5px; color:var(--red); }
+
+.progress-hint{ font-size:11px; color:var(--chalk-dim); text-align:center; margin-top:10px; }
+.mapbar{ display:flex; gap:4px; margin:14px 0 4px; flex-wrap:wrap; }
+.mapdot{ width:22px; height:6px; border-radius:3px; background:var(--line); }
+.mapdot.done{ background:var(--chalk-dim); }
+.mapdot.active{ background:var(--accent,var(--orange)); }
+
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="scorebar" style="display:none;">
+    <div class="sb-section">
+      <div class="sb-dot" id="sb-dot"></div>
+      <div class="sb-label" id="sb-label">—</div>
+    </div>
+    <div class="sb-score">
+      <span class="sb-streak mono" id="sb-streak">🔥0</span>
+      <span class="sb-scorenum mono" id="sb-scorenum">0/0</span>
+    </div>
+  </div>
+  <div id="track" style="display:none;"><div id="track-fill"></div><div id="track-ball"></div></div>
+  <div id="screen"></div>
+</div>
+
+<script>
+/* ================= DATA — FULL RULEBOOK ================= */
+const SECTIONS = [
+{
+  chip:"SEC 1", title:"THE PLAYING FIELD", sub:"Rule 1 — Field, Goals, Crease & Areas",
+  accent:"#33C2A8", accentBg:"#123330", icon:"🏟️",
+  facts:[
+    ["Field Size","70m long × 36m wide for World Lacrosse events (adjustable 55–75m / 35–55m for other events)","1.1.1"],
+    ["Draw Circle","5m radius, surrounds the center marking","1.1.2"],
+    ["Penalty Dot","2m from the center-line, 5m from the sideline, on the table side","1.1.3"],
+    ["Goal Size","1.83m × 1.83m, inside measurements","1.2.1"],
+    ["Goal Placement","Centered on field width, 25m from the midline","1.2.2"],
+    ["Goal Color","Orange","1.2.3"],
+    ["Goal Crease","A circle with a 3m radius","1.3.1"],
+    ["Shot Clocks","Two 30-second visible clocks, one at each end line","1.4.3"],
+    ["Team Bench Area","Extends 10m along the Substitution Area, benches at least 7.5m from the sideline","1.5.1"],
+    ["Who's Allowed on Bench","Players in uniform + Head Coach + 2 non-playing personnel — nobody else","1.5.2"],
+    ["Substitution Area","10m long, 5m deep from the sideline, sits between the two bench areas","1.6.1"]
+  ],
+  quiz:[
+    { q:"What are official World Lacrosse field dimensions?", opts:["60m × 30m","70m × 36m","80m × 40m","100m × 50m"], correct:1, rule:"1.1.1", ex:"70 meters long, 36 meters wide." },
+    { q:"What color are the goals?", opts:["White","Yellow","Orange","Red"], correct:2, rule:"1.2.3", ex:"Goals are orange in color." },
+    { q:"What's the radius of the goal crease?", opts:["2m","3m","4m","5m"], correct:1, rule:"1.3.1", ex:"The goal crease is a circle with a 3-meter radius." },
+    { q:"How many 30-second shot clocks are required, and where?", opts:["One, at center field","Two, one at each end line","Four, one per corner","None — verbal count only"], correct:1, rule:"1.4.3", ex:"Two visible shot clocks, positioned at each end line." },
+    { q:"Besides players in uniform and the Head Coach, how many non-playing personnel can be in the Team Bench Area?", opts:["1","2","3","Unlimited"], correct:1, rule:"1.5.2", ex:"Only 2 additional non-playing personnel are allowed." },
+    { q:"Where is the penalty dot located?", opts:["On the goal line","2m from center-line, 5m from the sideline","At midfield, on the center-line","5m from center-line, 2m from the sideline"], correct:1, rule:"1.1.3", ex:"2 meters from the center-line, 5 meters from the sideline, on the table side." }
+  ]
+},
+{
+  chip:"SEC 2", title:"EQUIPMENT", sub:"Rule 2 — Ball, Sticks & Personal Gear",
+  accent:"#9B6BFF", accentBg:"#241a3d", icon:"🧤",
+  facts:[
+    ["Ball Weight","141.75g – 148.83g","2.1.1"],
+    ["Women's Field Stick","90cm – 110cm overall length","2.2.1W"],
+    ["Men's Field Stick","100cm – 110cm overall length","2.2.1M"],
+    ["Goalkeeper Stick","Head 15.24–38.10cm wide · length 100–140cm (men) / 90–140cm (women)","2.2.2"],
+    ["Stick Checks","Only during a timeout or normal stoppage — NEVER allowed in overtime","2.3.1"],
+    ["If a Requested Check is LEGAL","Major foul on the TEAM that requested it — served by the In-Home","2.3.1"],
+    ["Illegal Stick + Scored Goal","Goal is disallowed, and no foul is imposed","2.3.2"],
+    ["2027 Rule (Women's)","Protective eyewear becomes mandatory for all field players — zero medical exemptions","2.4.1W"],
+    ["2027 Rule (Men's)","NOCSAE-certified helmets AND shoulder pads mandatory, incl. commotio cordis certification","2.4.1M"],
+    ["Hard-Shell Helmets (Women's)","Strictly prohibited for field players except the designated goalkeeper — no exemptions","2.4.1W"],
+    ["Jersey Numbers","15–21cm tall on front, 20–26cm on back · one or two digits, 0 to 99","2.4.6"],
+    ["Jewelry","Banned, except medical alert or religious items — and those must be taped down","2.5.2"]
+  ],
+  quiz:[
+    { q:"What's the legal weight range for the ball?", opts:["100g – 120g","141.75g – 148.83g","150g – 170g","130g – 140g"], correct:1, rule:"2.1.1", ex:"Between 141.75 and 148.83 grams." },
+    { q:"Minimum length for a MEN'S field stick?", opts:["90cm","95cm","100cm","105cm"], correct:2, rule:"2.2.1M", ex:"Men's sticks run 100–110cm; women's run 90–110cm." },
+    { q:"Can a Head Coach request a stick check during overtime?", opts:["Yes, anytime","No — stick checks are never allowed in OT","Only during an OT timeout","Only if a goal was just scored"], correct:1, rule:"2.3.1", ex:"Stick checks can only happen during a timeout or normal stoppage in regulation play." },
+    { q:"A coach requests a stick check and the stick turns out to be LEGAL. What happens?", opts:["Nothing at all","Major foul on the requesting team, served by the In-Home","Minor foul on the requesting team","The goal is automatically awarded"], correct:1, rule:"2.3.1", ex:"Requesting a check on a legal stick costs your team a major foul." },
+    { q:"Effective 2027, are there medical exemptions for women's field-player eyewear?", opts:["Yes, with a doctor's note","No — zero exemptions","Only for prescription glasses","Only at non-WL events"], correct:1, rule:"2.4.1W", ex:"No medical exemptions to the mandatory eyewear rule." },
+    { q:"What's the legal jersey number range?", opts:["1–99","0–99","00–999","1–50"], correct:1, rule:"2.4.6", ex:"One or two digits, ranging from 0 to 99." },
+    { q:"What's the ONLY exception to the no-jewelry rule?", opts:["Wedding rings","Medical alert or religious items, taped down","Watches, if waterproof","Nothing — no exceptions ever"], correct:1, rule:"2.5.2", ex:"Medical alert or religious items are allowed, but must be securely taped." }
+  ]
+},
+{
+  chip:"SEC 3", title:"THE TEAMS", sub:"Rule 3 — Rosters, Captains & Coaches",
+  accent:"#FF6FA8", accentBg:"#3a1a29", icon:"👥",
+  facts:[
+    ["Max Roster","12 players, including at least 1 Goalkeeper","3.1.1"],
+    ["Eligible Player List Deadline","Entered no later than 20 minutes before the game — no changes after that","3.1.2"],
+    ["Team to Start a Game","6 players: 5 field players + 1 Goalkeeper","3.1.3"],
+    ["Who Can Be In-Home","Any player EXCEPT the Goalkeeper, nominated by the Head Coach","3.1.6"],
+    ["Talking to Officials","Only the Captain — and only when an official invites them to speak","3.2.1 / 3.2.2"],
+    ["Complaining About a Foul","If it's not a genuine rules question, it's a foul on whoever complains","3.2.3"],
+    ["Player-Coach in Coaches' Area","No helmet or eye protection worn while there","3.3.3"],
+    ["No Head Coach Present","Powers fall to an Assistant Coach, then to the team's designated Captain","3.3.4"]
+  ],
+  quiz:[
+    { q:"What's the maximum active roster size?", opts:["10","12","15","18"], correct:1, rule:"3.1.1", ex:"No more than 12 players, including at least one goalkeeper." },
+    { q:"How late can the eligible player list be submitted before a game?", opts:["No later than 10 min before","No later than 20 min before","No later than 30 min before","Anytime before kickoff"], correct:1, rule:"3.1.2", ex:"Must be entered at least 20 minutes before the game, with no changes after." },
+    { q:"Who's eligible to be the In-Home?", opts:["Any player except the Goalkeeper","Only the Captain","Only a substitute","The Head Coach"], correct:0, rule:"3.1.6", ex:"Any player on the team except the Goalkeeper." },
+    { q:"Who's allowed to discuss rule interpretations with the officials?", opts:["Any player, anytime","Only the Captain, and only when invited to speak","Only the Head Coach","Only the In-Home"], correct:1, rule:"3.2.1 / 3.2.2", ex:"Just the Captain — and only after being invited by an official." },
+    { q:"A player complains about a foul call, not a rules interpretation. What happens?", opts:["Nothing", "A foul is assessed against them","A warning only","The official reviews it again"], correct:1, rule:"3.2.3", ex:"Complaints that aren't genuine rules questions draw a foul." }
+  ]
+},
+{
+  chip:"SEC 4", title:"CONTROL OF THE GAME", sub:"Rule 4 — Officials & Table Personnel",
+  accent:"#5FD3F3", accentBg:"#122f38", icon:"🧑‍⚖️",
+  facts:[
+    ["Officials","Three (3) officials control the game — one is the Head Official, whose call is final in any dispute","4.1.1"],
+    ["Official Authority","Starts the moment officials step on the field, ends when they leave it","4.1.2"],
+    ["Who Records Goals","The Official Scorer — not the officials — and their record is the final score","4.1.5"],
+    ["Penalty Timekeeper Countdown","Called aloud: \"10 seconds, 5 seconds, 4, 3, 2, 1, Release\"","4.2.2"],
+    ["Fouling Out Notification","Official Scorer must alert officials once a player hits 3+ major fouls","4.2.3"],
+    ["Correctable Errors","Officials/table staff fix inadvertent errors promptly — a goal scored before the fix may be allowed or disallowed depending on the situation","4.3.1"],
+    ["Inadvertent Whistle","Play stops immediately — possession goes to whoever had it (or was entitled to it) at the moment of the whistle","4.3.2"]
+  ],
+  quiz:[
+    { q:"How many officials control the game?", opts:["1","2","3","4"], correct:2, rule:"4.1.1", ex:"Three officials, one designated Head Official." },
+    { q:"Who has final say in an officiating dispute?", opts:["The Head Official","The Official Scorer","The Head Coach","A Captain vote"], correct:0, rule:"4.1.1", ex:"The Head Official's decision is final." },
+    { q:"Who officially records each team's goals?", opts:["The officials","The Official Scorer","The Timekeeper","The Head Coach"], correct:1, rule:"4.1.5", ex:"The Official Scorer keeps the record, and it's the final score." },
+    { q:"What's the correct verbal countdown from the Penalty Timekeeper?", opts:["\"5, 4, 3, 2, 1, Go\"","\"10 seconds, 5 seconds, 4, 3, 2, 1, Release\"","A silent hand count","\"Ready, set, release\""], correct:1, rule:"4.2.2", ex:"That exact phrasing is specified in the rulebook." },
+    { q:"An inadvertent whistle blows mid-play. Who gets possession on the restart?", opts:["Always alternate possession","Whoever had (or was entitled to) possession at the moment of the whistle","Whoever appeals first","A full re-draw, no exceptions"], correct:1, rule:"4.3.2", ex:"Possession follows whoever had or was entitled to it at that instant." }
+  ]
+},
+{
+  chip:"SEC 5", title:"TIME FACTORS", sub:"Rule 5 — Clocks, Quarters & Overtime",
+  accent:"var(--orange)", accentBg:"#3a2413", icon:"⏱",
+  facts:[
+    ["Game Length","4 quarters × 8 minutes each","5.1.1"],
+    ["Quarter Breaks","2 min after Q1 & Q3 · 5 min half-time after Q2","5.1.2 / 5.1.3"],
+    ["Direction Change","Teams switch ends every quarter AND every OT period","5.1.3"],
+    ["Overtime Length","Full 3-min period — team AHEAD when it ends wins (not sudden death)","5.1.4"],
+    ["Between OT Periods","2-min break before every OT period · repeats until someone wins","5.1.4"],
+    ["Game Clock Starts","On the whistle for the very first Center Draw","5.2.1"],
+    ["Clock Stops When...","Timeouts · penalty admin · end of quarter · every dead ball in final 2 min of Q4 · every whistle in OT","5.2.2"],
+    ["Shot Clock Length","30 seconds once a team gains possession — no shot? Ball flips to defense","5.3.1"],
+    ["Shot Clock STOPS","Only when the ball goes out of bounds (that's a STOP, not a reset)","5.3.2"]
+  ],
+  quiz:[
+    { q:"How long is a full regulation game?", opts:["4 × 10 min","4 × 8 min","2 × 20 min","4 × 12 min"], correct:1, rule:"5.1.1", ex:"Four quarters of eight minutes each." },
+    { q:"How long is half-time?", opts:["2 minutes","5 minutes","10 minutes","3 minutes"], correct:1, rule:"5.1.3", ex:"5-minute intermission between Q2 and Q3." },
+    { q:"What decides the winner in overtime?", opts:["First goal wins (golden goal)","Team leading when the full OT period ends","A shootout","A coin toss"], correct:1, rule:"5.1.4", ex:"A FULL period is played — whoever is ahead when it ends wins. It's not sudden death." },
+    { q:"How long is each shot-clock possession window?", opts:["20 sec","30 sec","45 sec","60 sec"], correct:1, rule:"5.3.1", ex:"30 seconds once a team gains possession." },
+    { q:"When does the shot clock STOP (not reset)?", opts:["Every whistle","Only when the ball goes out of bounds","On every made shot","At the 10-second mark"], correct:1, rule:"5.3.2", ex:"Stoppage is specifically tied to the ball going out of bounds." },
+    { q:"A team shows up with only 5 players and no valid 6th. What happens?", opts:["They play short-handed","Game delayed 10 minutes","Game forfeited 1–0","A minor foul is assessed"], correct:2, rule:"5.5.3", ex:"Minimum of 6 players (including a designated Goalkeeper) or it's an automatic 1–0 forfeit." },
+    { q:"In the FINAL 2 minutes of the 4th quarter, when does the clock stop?", opts:["Never, except timeouts","On every dead ball via the official's whistle","Only for goals","Only for injuries"], correct:1, rule:"5.2.2", ex:"Any dead ball on the whistle stops the clock in that final stretch." },
+    { q:"After a weather delay of MORE than 20 minutes, how long is the warm-up before restart?", opts:["5 min","10 min","15 min","20 min"], correct:1, rule:"5.4.2", ex:"A 10-minute warm-up is allowed (unless both coaches agree to modify it)." }
+  ]
+},
+{
+  chip:"SEC 6", title:"PLAY OF THE GAME", sub:"Rule 6 — Possession, Restarts & Scoring",
+  accent:"var(--blue)", accentBg:"#16233d", icon:"🥍",
+  facts:[
+    ["Coin Toss","Called by the VISITING captain · winner picks alternate possession OR which goal to defend","6.1.4"],
+    ["Live vs Dead Ball","Live = whistle starts play · Dead = whistle stops it (goal / OOB / foul)","6.2"],
+    ["Draw Interference","Touching a draw player = minor · BODY-CHECKING a draw player = major or expulsion","6.4.4"],
+    ["Restart Spots","Defensive Zone = same spot · Offensive Zone = 2m inside the nearest boundary","6.5.1"],
+    ["3-Meter Rule","Opponents must stay 3m away from the ball carrier until the restart whistle blows","6.5.1 / 6.5.2"],
+    ["After a Goal","Goalkeeper gets exactly 5 seconds to retrieve & possess the ball, or it goes to the other team","6.5.7"],
+    ["Over & Back","Once the ball's in YOUR offensive zone, your team can't legally send it back over center","6.8.1"],
+    ["10-Second Count","Gain possession in your defensive half? You've got 10 sec to cross center","6.9.1"],
+    ["Timeouts","1 per team, per half · 60 seconds long","6.10.4 / 6.10.5"],
+    ["Goalie Swap","Goalie-to-goalie substitutions MUST happen in the Defensive Zone","6.13.1"]
+  ],
+  quiz:[
+    { q:"Who calls the coin toss?", opts:["The Home captain","The Visiting captain","The Head Official","The Home coach"], correct:1, rule:"6.1.4", ex:"The Visiting Team Captain calls the toss." },
+    { q:"What does the coin-toss winner get to choose?", opts:["Jersey color","Alternate possession OR which goal to defend","Both goal AND possession","Nothing — the official decides"], correct:1, rule:"6.1.4", ex:"They pick ONE: alternate possession, or the goal their team defends in Q1." },
+    { q:"A defender BODY-CHECKS a player set up for the center draw, before the ball is even released. The call?", opts:["Minor foul","Major or expulsion foul","No foul — incidental contact","Warning only"], correct:1, rule:"6.4.4", ex:"Merely touching/interfering is minor. Body-checking a draw player is major or expulsion." },
+    { q:"After a goal, how many seconds does the goalkeeper have to get the ball back in play?", opts:["3","5","8","10"], correct:1, rule:"6.5.7", ex:"5 seconds to retrieve and possess it, or it's awarded to the non-offending team." },
+    { q:"Your team is in its offensive zone and accidentally bats the ball back over the center line. What happens?", opts:["Nothing, it's legal","Over-and-back violation — turnover","Minor delay foul","Shot clock resets"], correct:1, rule:"6.8.1", ex:"That's an over-and-back turnover — restart 2m from the nearest boundary." },
+    { q:"How many timeouts does a team get per half, and how long is each?", opts:["2 timeouts, 30 sec each","1 timeout, 60 sec","1 timeout, 30 sec","Unlimited, 60 sec each"], correct:1, rule:"6.10.4 / 6.10.5", ex:"One 60-second timeout per team, per half." },
+    { q:"A player's stick head pops off mid-shot and the ball still goes in. Goal or no goal?", opts:["Goal counts","No goal","Official's discretion","Goal counts, but a foul is added"], correct:1, rule:"6.6.3", ex:"No goal if the stick head comes off (or the stick breaks) during the shot or follow-through." },
+    { q:"Where must a goalie-to-goalie substitution happen?", opts:["Anywhere on the field","Only in the Defensive Zone","Only in the Substitution Area","Only during a timeout"], correct:1, rule:"6.13.1", ex:"Goalie-to-goalie subs must occur in the Defensive Zone — all other subs can happen on the fly, either side of center." }
+  ]
+},
+{
+  chip:"SEC 7", title:"MINOR FOULS", sub:"Rule 7 — Green Card Territory",
+  accent:"var(--green)", accentBg:"#183a20", icon:"🟩",
+  facts:[
+    ["Minor Foul Penalty","Offending team has ball (or it's loose) → ball to other team. Non-offending team already has ball → 30-sec player suspension","7.1.2"],
+    ["Card Color","Green card = minor foul","9.5.1"],
+    ["Pushing (Women's)","Can't push, hold, or displace an opponent's body, clothing, or stick — on the ball or off it","7.2.2W"],
+    ["Pushing (Men's)","OK from front/side on the ball carrier or within 3m of a loose ball — NEVER from behind","7.2.2M"],
+    ["Illegal Equipment","1st violation = warning only, not a foul. 2nd violation = minor foul","7.2.9"],
+    ["Offside","Only about the GOALKEEPER's body/glove touching or crossing the center line","7.2.10"],
+    ["Illegal Pick (NEW)","Picker must be completely motionless, feet no wider than shoulders, stay in their own lane","7.2.13"],
+    ["Charging","Lowering your head/shoulder into someone who's already set their position","7.2.12"],
+    ["Warding","Using your free hand/arm to steer an opponent's stick or body while you have the ball","7.2.11"]
+  ],
+  quiz:[
+    { q:"A minor foul happens while the NON-offending team already has possession. What's the penalty?", opts:["Ball changes hands","Offending player suspended 30 sec","Nothing, play on","Offending player suspended 1 min"], correct:1, rule:"7.1.2", ex:"If the fouled team already has the ball, the fouling player sits 30 seconds instead." },
+    { q:"What color card signals a minor foul?", opts:["Green","Yellow","Red","Blue"], correct:0, rule:"9.5.1", ex:"Green = minor (30 sec)." },
+    { q:"(Men's) Where is pushing NEVER allowed, even on the ball carrier?", opts:["From the front","From the side","From the rear","With a closed hand"], correct:2, rule:"7.2.2M", ex:"Pushing from the rear is always illegal, even against the ball carrier." },
+    { q:"A player has illegal equipment for the FIRST time this game. What happens?", opts:["Automatic minor foul","Warning only, no foul yet","Automatic major foul","Ejection"], correct:1, rule:"7.2.9", ex:"First violation is just a warning to player and team." },
+    { q:"What makes a team \"offside\"?", opts:["Any field player crosses center on defense","The goalkeeper's body or gloved hand touches/crosses the center line","A player carries two sticks","The ball crosses center"], correct:1, rule:"7.2.10", ex:"Offside is specifically about the goalkeeper's body (or gloved hand on the stick)." },
+    { q:"(NEW rule) To legally set a pick, the offensive player must...", opts:["Keep moving to stay legal","Be completely motionless before contact & feet no wider than shoulder-width","Extend the stick to block the defender","Lean into the defender's path"], correct:1, rule:"7.2.13", ex:"Legal picks require total stillness, narrow stance, and staying in your own vertical plane." },
+    { q:"Lowering your head/shoulder to smash into an opponent who has already established position — what's this called?", opts:["Slashing","Cross-check","Charging","Tripping"], correct:2, rule:"7.2.12", ex:"That's Charging — a minor foul." },
+    { q:"Using your free hand to steer an opponent's stick while you hold the ball is called...", opts:["Holding","Warding","Interference","Pushing"], correct:1, rule:"7.2.11", ex:"That's Warding — controlling an opponent with your free hand/arm/body." }
+  ]
+},
+{
+  chip:"SEC 8", title:"MAJOR & EXPULSION FOULS", sub:"Rule 8 — Yellow & Red Card Territory",
+  accent:"var(--amber)", accentBg:"#3a2f10", icon:"🟥",
+  facts:[
+    ["Major Foul Penalty","1-minute suspension · 3 majors in a game = fouled out for good","8.1.2 / 8.2.1"],
+    ["Card Colors","Yellow = major foul · Red = expulsion foul","9.5.1"],
+    ["Illegal Body Check","ANY initiated contact to disrupt/dislodge — front, side, OR rear are ALL illegal","8.3.1"],
+    ["Slashing","Swinging your stick at an opponent's stick with aggression — foul even if you miss","8.3.2"],
+    ["Dangerous Follow-Through (NEW, W)","Major foul — UNLESS the opponent moved into the path of the follow-through","8.3.7W"],
+    ["Walling","2+ stationary defenders forming a human wall instead of guarding anyone = major foul","8.3.8"],
+    ["Contact to Head/Neck (NEW)","Now its OWN expulsion rule — no cross-check/elbow/shoulder to head or neck, no spearing by ANYONE (even the ball carrier)","8.5.1"],
+    ["Dangerous Propel (NEW, W)","A throw/shot without regard for positioning that strikes someone ABOVE the knee = automatic EXPULSION","8.5.2"],
+    ["Fighting","Striking/attempting to strike anyone maliciously, OR leaving the bench during an altercation","8.5.3"],
+    ["Flagrant Misconduct (NEW)","Umbrella rule: any extreme breach of safety/sportsmanship, refusing officials' authority, or abusive language","8.5.4"]
+  ],
+  quiz:[
+    { q:"How many major fouls before a player fouls out for the rest of the game?", opts:["2","3","4","5"], correct:1, rule:"8.2.1", ex:"Three or more major fouls = fouled out." },
+    { q:"Yellow card means...", opts:["Minor foul","Major foul","Expulsion foul","Delay of game"], correct:1, rule:"9.5.1", ex:"Yellow = major (1-minute suspension)." },
+    { q:"From which direction can a body check be thrown and still be LEGAL?", opts:["Front only","Side only","None — illegal from any direction","Front and side only"], correct:2, rule:"8.3.1", ex:"Body-checking is strictly prohibited from any direction — front, side, or rear." },
+    { q:"(NEW rule, Women's) A player's follow-through with the stick endangers another player. What's true?", opts:["Always legal, it's just follow-through","Major foul — UNLESS the other player moved into the path","Automatic expulsion, no matter what","Only a foul if contact is actually made"], correct:1, rule:"8.3.7W", ex:"Dangerous Follow-Through is a major foul, with an exception if the opponent moved into it." },
+    { q:"Two defenders stand shoulder-to-shoulder, stationary, blocking the crease instead of guarding anyone. This is:", opts:["Legal zone defense","Walling — a major foul","Charging","Illegal body check"], correct:1, rule:"8.3.8", ex:"That's the definition of Walling." },
+    { q:"(NEW/restructured) Which of these is now its OWN expulsion-level rule?", opts:["Illegal stick","Contact to the head and/or neck","Charging","Illegal pick"], correct:1, rule:"8.5.1", ex:"Head/neck contact — including spearing by anyone, even the ball carrier — is now its own expulsion rule." },
+    { q:"(NEW, Women's) A dangerous propel strikes an opponent ABOVE the knee. Result?", opts:["Minor foul","Major foul, 1 min","Automatic expulsion","No call — incidental"], correct:2, rule:"8.5.2", ex:"Striking a player above the knee results in automatic expulsion (goalkeeper excluded)." },
+    { q:"Who serves the 2 minutes when a player is expelled?", opts:["Nobody, it's just a man-down","The In-Home","The head coach","The next substitute automatically"], correct:1, rule:"8.4.2", ex:"The In-Home serves the two minutes, plus any other penalty time the expelled player still owed." },
+    { q:"What counts as \"Flagrant Misconduct\" (the new umbrella rule)?", opts:["Only physical fighting","Any extreme breach of safety/sportsmanship — including refusing officials' authority or abusive language","Only equipment violations","Only actions by coaches"], correct:1, rule:"8.5.4", ex:"It's a broad catch-all for extreme breaches of safety or sportsmanship." }
+  ]
+},
+{
+  chip:"SEC 9", title:"PENALTY ENFORCEMENT", sub:"Rule 9 — Play-On, Slow Whistle & Coincidentals",
+  accent:"var(--steel)", accentBg:"#233038", icon:"🚩",
+  facts:[
+    ["Play-On","For MINOR fouls, loose ball, no scoring chance imminent — the whistle is delayed","9.1.1"],
+    ["Slow Whistle","A DEFENSIVE foul while the ATTACKING team has the ball — arm goes up, whistle held","9.2.1"],
+    ["Slow Whistle + Goal (Minor)","Foul is NOT served — ball just goes to the goalie for the restart","9.2.2"],
+    ["Slow Whistle + Goal (Major/Exp.)","Goal STILL counts AND the offended team gets the ball on the penalty dot","9.2.2"],
+    ["Coincidental Fouls","Fouls on BOTH teams — during a live ball, or a dead ball when the sequence is unclear","9.3.1"],
+    ["Awarding the Ball","Team with LESS total penalty time wins the ball · equal time = keep/alternate possession","9.3.3"],
+    ["Expulsion = 2 Min","Counts as a 2-minute penalty when totaling coincidental-foul time","9.3.3"],
+    ["Penalty Timing Starts","When seated in the penalty area OR the restart whistle — whichever is LATER","9.4.1"],
+    ["Goalkeeper Fouls","The In-Home serves it — never the goalkeeper","9.4.1"]
+  ],
+  quiz:[
+    { q:"\"Play-On\" is used for:", opts:["Major fouls during a live ball","Minor fouls during a loose ball, no scoring chance imminent","Any foul at all","Expulsion fouls only"], correct:1, rule:"9.1.1", ex:"Play-On applies to minor fouls in a loose-ball situation, when no score is imminent." },
+    { q:"A Slow Whistle applies when:", opts:["The attacking team fouls","A defensive player fouls while the attacking team has the ball","The ball goes out of bounds","A timeout is called"], correct:1, rule:"9.2.1", ex:"The official raises an arm and holds the whistle to let the attack play out." },
+    { q:"During a slow whistle, a MAJOR foul happened and then a goal is scored. What happens?", opts:["Goal is wiped out","Goal counts, offended team gets the ball on the penalty dot","Goal counts, no further penalty","Goal doesn't count, no penalty either"], correct:1, rule:"9.2.2", ex:"The goal counts AND the offended team still gets the ball on the penalty dot." },
+    { q:"During a slow whistle, a MINOR foul happened and then a goal is scored. What happens to that foul?", opts:["It's still served","It's not served — ball goes to the goalie for restart","It becomes a major foul","Play stops immediately"], correct:1, rule:"9.2.2", ex:"Minor fouls are washed out by the goal — no penalty time served." },
+    { q:"Coincidental fouls happen on both teams with UNEQUAL penalty time. Who gets the ball?", opts:["The team with MORE penalty time","The team with LESS penalty time","Whoever fouled first","Always alternate possession"], correct:1, rule:"9.3.3", ex:"The team with the lesser total penalty time is awarded the ball." },
+    { q:"For penalty-time math on coincidental fouls, how much is an expulsion foul worth?", opts:["1 minute","2 minutes","30 seconds","It doesn't count"], correct:1, rule:"9.3.3", ex:"An expulsion foul counts as a 2-minute penalty for totaling purposes." },
+    { q:"A goalkeeper commits a time-serving foul. Who actually sits in the penalty area?", opts:["The goalkeeper","The In-Home","The head coach","Nobody — it's waived"], correct:1, rule:"9.4.1", ex:"The In-Home (plus additional players if needed) serves all goalkeeper time-serving penalties." }
+  ]
+},
+{
+  chip:"BONUS", title:"GLOSSARY & SIGNALS", sub:"Appendix C & D — Terms Every Ref Knows",
+  accent:"#D4AF37", accentBg:"#332b12", icon:"📖",
+  facts:[
+    ["GLE","\"Goal Line Extended\" — the imaginary line running through the goal line, sideline to sideline","Appendix D"],
+    ["Pick","Feet set BEFORE contact, hands/stick close to the body · blind picks are legal in Sixes","Appendix D"],
+    ["Slow Whistle","Delays the whistle on a defensive foul so the attack can finish its scoring chance","Appendix D"],
+    ["Walling","A defense that bunches players together to wall off the goal instead of guarding anyone","Appendix D"],
+    ["In-Home","The designated player (never the Goalkeeper) who serves team/coach penalties","Appendix D"],
+    ["Card Colors","Green = minor (30 sec) · Yellow = major (1 min) · Red = expulsion","9.5.1"],
+    ["Loose Ball","A ball not in any player's or team's possession","Appendix D"],
+    ["Offensive / Defensive Zone","Each is a 36m × 25m rectangle around a goal","Appendix D"]
+  ],
+  quiz:[
+    { q:"What does \"GLE\" stand for?", opts:["Goal Line Entry","Goal Line Extended","General Line Edge","Goalkeeper Line Exception"], correct:1, rule:"Appendix D", ex:"An imaginary line running through the goal line, sideline to sideline." },
+    { q:"Are \"blind picks\" legal in Sixes Lacrosse?", opts:["No, never","Yes, they're considered legal","Only in the men's game","Only with official approval"], correct:1, rule:"Appendix D", ex:"Per the glossary, blind picks in Sixes Lacrosse are considered legal." },
+    { q:"What color card = expulsion foul?", opts:["Green","Yellow","Red","Black"], correct:2, rule:"9.5.1", ex:"Red = expulsion." },
+    { q:"Who serves team/coach penalties, per the glossary definition of In-Home?", opts:["The Goalkeeper","Any designated player except the Goalkeeper","The Captain only","The Head Coach"], correct:1, rule:"Appendix D", ex:"The In-Home is any player except the Goalkeeper, designated by the Head Coach." },
+    { q:"How big is the Offensive (or Defensive) Zone?", opts:["30m × 20m rectangle","36m × 25m rectangle","Whole half of the field","25m × 25m square"], correct:1, rule:"Appendix D", ex:"Each zone is defined as a 36-meter by 25-meter rectangle around the goal." }
+  ]
+}
+];
+
+const TOTAL_Q = SECTIONS.reduce((s,sec)=>s+sec.quiz.length,0);
+
+/* ================= STATE ================= */
+let state = {
+  screen:"start", sIdx:0, qIdx:0, score:0, streak:0, bestStreak:0,
+  answered:false, answeredQCountGlobal:0, sectionScore:0, misses:[]
+};
+
+const screenEl = document.getElementById("screen");
+const scorebar = document.getElementById("scorebar");
+const track = document.getElementById("track");
+
+function setAccent(sec){
+  document.documentElement.style.setProperty("--accent", sec ? sec.accent : "var(--orange)");
+  document.documentElement.style.setProperty("--accent-bg", sec ? sec.accentBg : "#20351f");
+}
+
+function updateBars(){
+  const sec = SECTIONS[state.sIdx];
+  if(state.screen==="start" || state.screen==="final"){
+    scorebar.style.display="none"; track.style.display="none";
+    return;
+  }
+  scorebar.style.display="flex"; track.style.display="block";
+  document.getElementById("sb-dot").style.background = sec.accent;
+  document.getElementById("sb-dot").style.boxShadow = "0 0 10px "+sec.accent;
+  document.getElementById("sb-label").textContent = "PART "+(state.sIdx+1)+"/"+SECTIONS.length+" · "+sec.title;
+  document.getElementById("sb-streak").textContent = "🔥"+state.streak;
+  document.getElementById("sb-scorenum").textContent = state.score+"/"+state.answeredQCountGlobal;
+  const pct = Math.min(100, Math.round((state.answeredQCountGlobal/TOTAL_Q)*100));
+  document.getElementById("track-fill").style.width = pct+"%";
+  document.getElementById("track-ball").style.left = pct+"%";
+}
+
+/* ================= RENDER: START ================= */
+function renderStart(){
+  setAccent(null);
+  screenEl.innerHTML = `
+    <div class="panel">
+      <div class="eyebrow" style="color:var(--orange)">PRE-GAME · WARM UP</div>
+      <h1 class="display">SIXES<br>RULES REFRESHER</h1>
+      <p class="lede">The ENTIRE Official Playing Rules book, v2.0 (May 2026) — Field & Equipment through Penalty Enforcement, plus a glossary bonus round. Straight from the book, nothing else.</p>
+      <ul class="bullets">
+        <li>${TOTAL_Q} quiz questions across ${SECTIONS.length} sections</li>
+        <li>Flip the fact cards first, then take the quiz</li>
+        <li>Green card = minor · Yellow card = major · Red card = expulsion</li>
+        <li>Full book = a longer session, roughly 35–50 min — go at your own pace, it saves nothing between visits so plan to finish in one sitting</li>
+      </ul>
+      <div class="chiprow">
+        ${SECTIONS.map(s=>`<div class="chip"><span class="sw" style="background:${s.accent}"></span>${s.icon} ${s.chip}</div>`).join("")}
+      </div>
+      <button class="btn" onclick="startGame()">▶ START WARM-UP</button>
+    </div>
+  `;
+}
+
+function startGame(){
+  state.sIdx=0; state.qIdx=0; state.score=0; state.streak=0; state.bestStreak=0;
+  state.answeredQCountGlobal=0; state.misses=[];
+  goToFacts(0);
+}
+
+/* ================= RENDER: FACTS ================= */
+function goToFacts(idx){
+  state.sIdx=idx; state.screen="facts"; state.sectionScore=0;
+  renderFacts();
+}
+
+function renderFacts(){
+  const sec = SECTIONS[state.sIdx];
+  setAccent(sec);
+  updateBars();
+  screenEl.innerHTML = `
+    <div class="panel" style="border-color:${sec.accent}55;">
+      <div class="eyebrow" style="color:${sec.accent}">PART ${state.sIdx+1} OF ${SECTIONS.length} · QUICK HITS</div>
+      <h2 class="display">${sec.icon} ${sec.title}</h2>
+      <p class="lede">${sec.sub} — tap each card to flip it.</p>
+      <div class="factgrid" id="factgrid"></div>
+      <button class="btn wide" style="background:${sec.accent}" onclick="goToQuiz()">START ${sec.chip} QUIZ →</button>
+      <div class="mapbar">${SECTIONS.map((s,i)=>`<div class="mapdot ${i<state.sIdx?'done':''} ${i===state.sIdx?'active':''}" style="${i===state.sIdx?`background:${sec.accent}`:''}"></div>`).join("")}</div>
+      <div class="progress-hint">${sec.facts.length} facts · ${sec.quiz.length} questions next</div>
+    </div>
+  `;
+  const grid = document.getElementById("factgrid");
+  sec.facts.forEach((f)=>{
+    const card = document.createElement("div");
+    card.className="flip";
+    card.innerHTML = `
+      <div class="flip-inner">
+        <div class="flip-face flip-front"><span>${f[0]}</span><div class="tap">TAP TO FLIP</div></div>
+        <div class="flip-face flip-back" style="--accent:${sec.accent}; --accent-bg:${sec.accentBg};">
+          <p>${f[1]}</p>
+          <span class="rule">RULE ${f[2]}</span>
+        </div>
+      </div>`;
+    card.onclick=()=>card.classList.toggle("done");
+    grid.appendChild(card);
+  });
+}
+
+/* ================= RENDER: QUIZ ================= */
+function goToQuiz(){
+  state.qIdx=0; state.screen="quiz"; state.answered=false;
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const sec = SECTIONS[state.sIdx];
+  const item = sec.quiz[state.qIdx];
+  setAccent(sec);
+  updateBars();
+  state.answered=false;
+  screenEl.innerHTML = `
+    <div class="panel" style="border-color:${sec.accent}55;">
+      <div class="qmeta">
+        <div class="eyebrow" style="color:${sec.accent}; margin:0;">${sec.chip} · ${sec.title}</div>
+        <div class="qcount">Q${state.qIdx+1}/${sec.quiz.length}</div>
+      </div>
+      <div class="qprompt">${item.q}</div>
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="feedback">
+        <div class="card-icon" id="fb-card"></div>
+        <div class="feedback-text">
+          <b id="fb-title"></b>
+          <p id="fb-explain"></p>
+          <span class="rule" id="fb-rule"></span>
+        </div>
+      </div>
+      <button class="btn wide" id="nextBtn" style="display:none; background:${sec.accent};" onclick="nextQuestion()">NEXT →</button>
+    </div>
+  `;
+  const optsEl = document.getElementById("opts");
+  item.opts.forEach((optText,i)=>{
+    const b = document.createElement("button");
+    b.className="opt";
+    b.textContent = optText;
+    b.onclick = ()=>selectAnswer(i);
+    optsEl.appendChild(b);
+  });
+}
+
+function selectAnswer(i){
+  if(state.answered) return;
+  state.answered=true;
+  const sec = SECTIONS[state.sIdx];
+  const item = sec.quiz[state.qIdx];
+  const buttons = document.querySelectorAll("#opts .opt");
+  buttons.forEach((b,idx)=>{
+    b.disabled=true;
+    if(idx===item.correct) b.classList.add("correct");
+    else if(idx===i) b.classList.add("wrong");
+  });
+
+  const isCorrect = i===item.correct;
+  state.answeredQCountGlobal++;
+  if(isCorrect){
+    state.score++; state.sectionScore++; state.streak++;
+    state.bestStreak=Math.max(state.bestStreak,state.streak);
+  } else {
+    state.streak=0;
+    state.misses.push({
+      section:sec.title, q:item.q, correctText:item.opts[item.correct],
+      yourText:item.opts[i], rule:item.rule, ex:item.ex
+    });
+  }
+
+  const fb = document.getElementById("feedback");
+  fb.classList.add("show");
+  fb.classList.add(isCorrect?"good":"bad");
+  document.getElementById("fb-card").className="card-icon "+(isCorrect?"green":"red");
+  document.getElementById("fb-title").textContent = isCorrect ? "✓ GOAL! CORRECT." : "✗ NO GOAL — HERE'S THE CALL.";
+  document.getElementById("fb-explain").textContent = item.ex;
+  document.getElementById("fb-rule").textContent = "RULE "+item.rule;
+  document.getElementById("nextBtn").style.display="block";
+  document.getElementById("nextBtn").textContent = (state.qIdx===sec.quiz.length-1) ? "SECTION RESULT →" : "NEXT →";
+  updateBars();
+}
+
+function nextQuestion(){
+  const sec = SECTIONS[state.sIdx];
+  if(state.qIdx < sec.quiz.length-1){
+    state.qIdx++;
+    renderQuiz();
+  } else {
+    renderSectionResult();
+  }
+}
+
+/* ================= RENDER: SECTION RESULT ================= */
+function renderSectionResult(){
+  const sec = SECTIONS[state.sIdx];
+  state.screen="result";
+  updateBars();
+  const total = sec.quiz.length;
+  const pct = Math.round((state.sectionScore/total)*100);
+  const isLast = state.sIdx === SECTIONS.length-1;
+  screenEl.innerHTML = `
+    <div class="panel centered" style="border-color:${sec.accent}55;">
+      <div class="eyebrow" style="color:${sec.accent}">${sec.chip} COMPLETE</div>
+      <h2 class="display">${sec.icon} ${sec.title}</h2>
+      <div class="bigscore" style="color:${sec.accent}">${state.sectionScore}<span>/${total}</span></div>
+      <p class="lede">${pct>=80?"Locked in.":pct>=50?"Solid — worth a re-flip later.":"Flip those cards again before next section."}</p>
+      <button class="btn wide" style="background:${sec.accent}" onclick="${isLast? 'renderFinal()' : `goToFacts(${state.sIdx+1})`}">
+        ${isLast? "🏁 SEE FINAL SCORE" : "NEXT SECTION →"}
+      </button>
+    </div>
+  `;
+}
+
+/* ================= RENDER: FINAL ================= */
+function renderFinal(){
+  state.screen="final";
+  setAccent(null);
+  updateBars();
+  const pct = Math.round((state.score/TOTAL_Q)*100);
+  let badge, badgeColor;
+  if(pct>=90){ badge="RULES OFFICIAL · MVP"; badgeColor="var(--green)"; }
+  else if(pct>=75){ badge="STARTING LINEUP"; badgeColor="var(--blue)"; }
+  else if(pct>=50){ badge="BENCH WARMER — RUN IT BACK"; badgeColor="var(--amber)"; }
+  else { badge="ROOKIE CAMP — REVIEW & RETRY"; badgeColor="var(--red)"; }
+
+  let missesHtml = "";
+  if(state.misses.length>0){
+    missesHtml = `
+      <div class="panel">
+        <h2 class="display" style="font-size:18px;">MISSED CALLS TO REVIEW</h2>
+        ${state.misses.map(m=>`
+          <div class="miss-item">
+            <div class="miss-q">${m.q}</div>
+            <div class="miss-correct">✓ ${m.correctText}</div>
+            <div class="miss-yours">✗ You picked: ${m.yourText}</div>
+            <div class="feedback-text" style="margin-top:6px;">
+              <p>${m.ex}</p>
+              <span class="rule">RULE ${m.rule}</span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  } else {
+    missesHtml = `<div class="panel centered"><p class="lede" style="margin:0;">Zero misses. Clean sheet across the ENTIRE rulebook. 🧤</p></div>`;
+  }
+
+  screenEl.innerHTML = `
+    <div class="panel centered">
+      <div class="eyebrow" style="color:var(--chalk-dim)">FINAL WHISTLE</div>
+      <h1 class="display">GAME OVER</h1>
+      <div class="bigscore">${state.score}<span>/${TOTAL_Q}</span></div>
+      <div class="badge" style="background:${badgeColor}22; color:${badgeColor}; border:1.5px solid ${badgeColor};">${badge}</div>
+      <p class="lede" style="margin-top:14px;">Best streak: 🔥${state.bestStreak} in a row</p>
+      <button class="btn wide" onclick="startGame()">↻ PLAY AGAIN</button>
+    </div>
+    ${missesHtml}
+  `;
+}
+
+/* ================= INIT ================= */
+renderStart();
+</script>
+</body>
+</html>
